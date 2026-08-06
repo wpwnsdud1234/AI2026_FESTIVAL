@@ -1,0 +1,6 @@
+{
+  "name": "부산 축제 정보 가이드",
+  "description": "부산 지역의 축제 및 행사 정보를 구/군별, 날짜별로 검색하고 가이드하는 서비스",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
