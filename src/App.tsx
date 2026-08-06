@@ -7,6 +7,7 @@ import { CalendarView } from './components/CalendarView';
 import { MapView } from './components/MapView';
 import { FestivalStats } from './components/FestivalStats';
 import { FestivalItem, ApiResponse } from './types';
+import { FALLBACK_FESTIVALS } from './data/busanFestivals';
 import { Sparkles, RefreshCw, AlertCircle, Bookmark, Compass, Filter, CheckCircle2 } from 'lucide-react';
 
 export default function App() {
@@ -55,7 +56,7 @@ export default function App() {
     });
   }, []);
 
-  // Fetch Festivals Data from Express Backend
+  // Fetch Festivals Data from Express Backend or Vercel Serverless Function
   const fetchFestivals = useCallback(async () => {
     setLoading(true);
     setError(null);
@@ -64,8 +65,8 @@ export default function App() {
       if (!res.ok) throw new Error(`HTTP Error: ${res.status}`);
       const data: ApiResponse = await res.json();
 
-      if (data.success) {
-        setFestivals(data.items || []);
+      if (data.success && Array.isArray(data.items) && data.items.length > 0) {
+        setFestivals(data.items);
         setApiSource(data.source || 'fallback');
         setApiMessage(data.message || '');
       } else {
@@ -73,7 +74,9 @@ export default function App() {
       }
     } catch (err: any) {
       console.error('Fetch festivals error:', err);
-      setError('공공데이터 서버와 통신 중 문제가 발생했습니다. 기본 축제 데이터로 안내합니다.');
+      setFestivals(FALLBACK_FESTIVALS);
+      setApiSource('fallback');
+      setApiMessage('공공데이터 API 통신 확인 중입니다. 고품질 부산 주요 축제 정보를 제공합니다.');
     } finally {
       setLoading(false);
     }
